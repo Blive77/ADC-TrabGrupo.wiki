@@ -1,68 +1,106 @@
-# Gestor de Campanhas
+# Registo das fases
 
-Aplicação de linha de comandos, em Python, para gestão de campanhas de marketing. Trabalho de Grupo UAlg 2026.
+O que foi feito em cada fase do projeto, e por quem. Cada fase corresponde a uma milestone do repositório.
 
-Uma agência usa-a para organizar o trabalho com os seus clientes: os clientes pedem campanhas, o administrador aprova-as e define o budget, e os marketeers produzem os criativos (anúncios) que o cliente acompanha e aprova.
+## Fase 0 — Arranque
 
-## Equipa
+Base do projeto, ainda sem user stories.
 
-| Nome | GitHub |
-|---|---|
-| Fabio Felgueiras | [blive77](https://github.com/blive77) |
-| Tomas Paulo | [GLKIIRA](https://github.com/GLKIIRA) |
-| Ricardo Cabrita | [CabritaXgamer](https://github.com/CabritaXgamer) |
-
-## Perfis da aplicação
-
-| Perfil | O que faz | User stories |
+| Unidade | Quem fez | Quem reviu |
 |---|---|---|
-| Administrador | Gere clientes e marketeers, aprova pedidos de campanha, define e altera budgets | 19 |
-| Marketeer | Cria campanhas e criativos, define custos e prazos, dá parecer sobre pedidos de budget | 18 |
-| Cliente | Pede campanhas e alterações de budget, acompanha, comenta e aprova os criativos | 20 |
+| 0.1 Estrutura do pacote Python | Fabio | Tomas |
+| 0.2 Base de dados e menu inicial | Tomas | Ricardo |
+| 0.3 Testes automáticos e integração contínua | Ricardo | Fabio |
+| 0.4 Documentação base | Fabio | Tomas |
 
-## Páginas desta wiki
+Resultado: a aplicação arranca, cria a base de dados e mostra o menu inicial; 20 testes automáticos; documentação Sphinx; 57 issues criadas a partir das user stories.
 
-| Página | Conteúdo |
-|---|---|
-| [Guia de utilização](Guia-de-utilizacao) | Como usar a aplicação: entrar, menus de cada perfil, gestão de clientes e marketeers, campanhas, pedidos de campanha, recuperar a password |
-| [Arquitetura](Arquitetura) | Camadas do código, tabelas, campanhas e pedidos, dinheiro, passwords, sessões, emails e contas desativadas |
-| [Fluxo Git](Fluxo-Git) | Ramos, commits, pull requests e releases |
-| [Registo das fases](Registo-das-fases) | O que foi feito em cada fase, por quem, e as decisões tomadas |
+## Fase 1 — Autenticação e sessões
 
-Versão atual: **v0.3.0** (Fase 3 — Campanhas e pedidos).
+Release: **v0.1.0**.
 
-## Plano de desenvolvimento
+| Unidade | User stories | Quem fez | Quem reviu |
+|---|---|---|---|
+| 1.1 Login e logout dos três perfis | A01, M01, C01 | Tomas | Ricardo |
+| 1.2 Registo de sessões e saída por inatividade | A02 | Ricardo | Fabio |
+| 1.3 Horários de entrada e saída dos marketeers | A03 | Fabio | Tomas |
+| 1.4 Alterar a password e editar os meus dados | C03, C04 | Tomas | Ricardo |
+| 1.5 Recuperar a password | C02 | Ricardo | Fabio |
+| 1.6 Release v0.1.0 | — | Fabio | Tomas |
 
-O trabalho está dividido em fases. Cada fase corresponde a uma milestone do repositório e termina com uma release.
+Resultado: 8 user stories concluídas; 104 testes automáticos; primeira versão publicada.
+
+Decisões tomadas nesta fase:
+
+- **Código em vez de link na recuperação da password.** A user story fala num link enviado por email. Na linha de comandos não há onde clicar, por isso é enviado um código de 6 algarismos, com validade de 15 minutos.
+- **Emails simulados.** A aplicação escreve cada email num ficheiro de texto, em vez de o enviar.
+- **Inatividade verificada ao responder.** A aplicação fica parada à espera do teclado, por isso a inatividade é detetada quando o utilizador responde a um menu.
+- **Opções da conta em todos os perfis.** As user stories de alterar a password e editar os dados são do Cliente, mas as opções ficaram disponíveis para os três perfis.
+
+## Fase 2 — Clientes e marketeers
+
+Release: **v0.2.0**.
+
+| Unidade | User stories | Quem fez | Quem reviu |
+|---|---|---|---|
+| 2.1 Lista de clientes com pesquisa | A04 | Fabio | Tomas |
+| 2.2 Adicionar e editar clientes | A05, A06 | Tomas | Ricardo |
+| 2.3 Desativar e reativar clientes | A07 | Ricardo | Fabio |
+| 2.4 Adicionar e editar marketeers | A08, A09 | Fabio | Tomas |
+| 2.5 Desativar e reativar marketeers | A10 | Tomas | Ricardo |
+| 2.6 Release v0.2.0 | — | Tomas | Ricardo |
+
+Resultado: 7 user stories concluídas (15 no total); 194 testes automáticos; segunda versão publicada.
+
+Decisões tomadas nesta fase:
+
+- **Remover é desativar.** As user stories falam em remover clientes e marketeers, mas pedem que o histórico se mantenha. A conta fica desativada, com os dados guardados, e pode ser reativada.
+- **Password inicial aleatória.** Quem é adicionado recebe por email uma password gerada pela aplicação. O Administrador não a vê.
+- **Os mesmos ecrãs para os dois perfis.** A gestão de marketeers reutiliza os ecrãs da gestão de clientes, que passaram a receber o perfil.
+- **Pesquisa e ordenação sem acentos.** A pesquisa por nome e a ordem alfabética são feitas em Python, porque o SQLite põe as letras com acento depois do "z".
+- **Duas partes adiadas para a Fase 3.** O número de campanhas ativas por cliente (A04) e a reatribuição das campanhas antes de desativar um marketeer (A10) dependem das campanhas, que ainda não existem.
+
+O que correu mal e como se resolveu:
+
+- **Release da Fase 1 junta ao ramo errado.** O pull request da release v0.1.0 foi junto ao `develop` em vez do `main`, e a tag ficou num commit sem código. Corrigiu-se com um pull request do `develop` para o `main` e refazendo a tag. O guia de trabalho passou a ter dois passos de confirmação do destino.
+
+## Fase 3 — Campanhas e pedidos
+
+Release: **v0.3.0**.
+
+| Unidade | User stories | Quem fez | Quem reviu |
+|---|---|---|---|
+| 3.1 Criar e editar campanhas | M02, M03 | Ricardo | Fabio |
+| 3.2 Campanhas atribuídas e eliminar campanha | M04, M05 | Fabio | Tomas |
+| 3.3 Pedidos de nova campanha | C05, C06, C07 | Tomas | Ricardo |
+| 3.4 Decidir pedidos, budget e marketeer responsável | A11, A12, A13 | Ricardo | Tomas |
+| 3.5 Campanhas do cliente e marketeer responsável | C08, C09 | Fabio | Ricardo |
+| 3.6 Release v0.3.0 | — | Ricardo | Fabio |
+
+Resultado: 12 user stories concluídas (27 no total); 382 testes automáticos; terceira versão publicada.
+
+Decisões tomadas nesta fase:
+
+- **Duas maneiras de criar uma campanha.** O Marketeer cria-a diretamente, ou o Cliente pede-a e o Administrador aprova o pedido. Nos dois casos o budget é definido pelo Administrador.
+- **Dinheiro em cêntimos.** O budget e o orçamento são guardados como números inteiros de cêntimos, para evitar os erros de arredondamento dos números decimais.
+- **O estado da campanha é calculado.** Por começar, em curso e terminada resultam das datas, e não de uma coluna que alguém tivesse de atualizar.
+- **O prazo do pedido passa a data de fim.** A campanha criada a partir de um pedido fica com o prazo como data de fim; o marketeer pode ajustar as datas.
+- **Um pedido aberto deixa de poder ser cancelado.** Quando o Administrador abre um pedido, ele passa a "Em análise", e o cliente só pode cancelar pedidos pendentes.
+- **Cada um só vê o que é seu.** O marketeer só vê as campanhas que lhe estão atribuídas; o cliente só vê as suas campanhas e os seus pedidos.
+- **Partes da Fase 2 fechadas.** A lista de clientes ganhou o número de campanhas ativas (A04), e um marketeer com campanhas por terminar deixou de poder ser desativado (A10).
+- **Partes adiadas.** O budget restante e os criativos por estado (M04) e a verificação "sem criativos" antes de eliminar (M05) ficam para a Fase 4; os pedidos de alteração de budget (C06, C08) ficam para a Fase 5.
+
+O que correu mal e como se resolveu:
+
+- **Release da Fase 2 junta outra vez ao ramo errado.** Apesar dos passos de confirmação, o pull request da release v0.2.0 foi junto ao `develop`, e a tag ficou no código da v0.1.0. Corrigiu-se como na Fase 1. O guia passou a dar um link que já abre o pull request com o `main` como destino, e a ter um passo, antes de criar a tag, para confirmar que o `main` já tem a versão nova.
+- **Issues que ficaram abertas.** Dois pull requests foram abertos sem `Closes #número`, e as issues não fecharam sozinhas. Foram fechadas à mão, com um comentário a indicar o pull request.
+- **Mensagem com o género errado.** A mensagem de atribuição de marketeer dizia "foi avisado" também para uma marketeer. Foi corrigida no ramo da release, com um commit do tipo `fix`.
+
+## Fases seguintes
 
 | Fase | Tema | User stories | Release |
 |---|---|---|---|
-| 0 | Arranque: estrutura, base de dados, testes, documentação | — | — |
-| 1 | Autenticação e sessões | 8 | v0.1.0 |
-| 2 | Gestão de clientes e marketeers | 7 | v0.2.0 |
-| 3 | Campanhas e pedidos de campanha | 12 | v0.3.0 |
 | 4 | Criativos | 15 | v0.4.0 |
 | 5 | Budget | 6 | v0.5.0 |
 | 6 | Comentários, notificações, monitorização e relatórios | 9 | v0.6.0 |
 | 7 | Fecho e entrega | — | v1.0.0 |
-
-## Tecnologias
-
-| Para quê | O que se usa |
-|---|---|
-| Linguagem | Python 3.10 ou superior, só com a biblioteca padrão |
-| Dados | SQLite (`sqlite3`) |
-| Testes | pytest |
-| Documentação do código | Sphinx |
-| Integração contínua | GitHub Actions |
-| Gestão do trabalho | Issues e milestones do GitHub, quadro Trello |
-
-## Como começar
-
-```bash
-git clone https://github.com/Blive77/ADC-TrabGrupo
-cd ADC-TrabGrupo
-python -m gestor_campanhas
-```
-
-O README do repositório explica a configuração e o ambiente de desenvolvimento.
