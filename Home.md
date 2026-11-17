@@ -1,106 +1,255 @@
-# Registo das fases
+# Guia de utilização
 
-O que foi feito em cada fase do projeto, e por quem. Cada fase corresponde a uma milestone do repositório.
+Como usar a aplicação, na versão 0.4.0.
 
-## Fase 0 — Arranque
+## Arrancar
 
-Base do projeto, ainda sem user stories.
+```bash
+python -m gestor_campanhas
+```
 
-| Unidade | Quem fez | Quem reviu |
+```
+============================================================
+Gestor de Campanhas v0.4.0
+============================================================
+  1. Entrar
+  2. Recuperar a password
+  0. Sair
+Opção:
+```
+
+Em todos os menus escreve-se o número da opção e prime-se Enter.
+
+## Contas de demonstração
+
+Uma instalação nova não tem contas. Para criar as contas, as campanhas, os pedidos e os criativos de demonstração:
+
+```bash
+python -m gestor_campanhas.dados_demo
+```
+
+| Perfil | Email | Password |
 |---|---|---|
-| 0.1 Estrutura do pacote Python | Fabio | Tomas |
-| 0.2 Base de dados e menu inicial | Tomas | Ricardo |
-| 0.3 Testes automáticos e integração contínua | Ricardo | Fabio |
-| 0.4 Documentação base | Fabio | Tomas |
+| Administrador | `admin@agencia.pt` | `admin12345` |
+| Marketeer | `marketeer@agencia.pt` | `marketeer12345` |
+| Marketeer | `marta@agencia.pt` | `marta12345` |
+| Cliente | `cliente@empresa.pt` | `cliente12345` |
+| Cliente | `jose@padaria.pt` | `jose12345` |
+| Cliente | `beatriz@bicicletas.pt` | `beatriz12345` |
 
-Resultado: a aplicação arranca, cria a base de dados e mostra o menu inicial; 20 testes automáticos; documentação Sphinx; 57 issues criadas a partir das user stories.
+Estas passwords são públicas e servem só para demonstração.
 
-## Fase 1 — Autenticação e sessões
+O mesmo comando cria três campanhas (`Natal 2026`, `Regresso às aulas` e `Bicicletas de primavera`) , dois pedidos de campanha pendentes e quatro criativos (três nas campanhas do Miguel e um na da Marta). Pode ser repetido: só acrescenta o que faltar.
 
-Release: **v0.1.0**.
+## Entrar e sair
 
-| Unidade | User stories | Quem fez | Quem reviu |
+A opção **Entrar** pede o email e a password. A password não aparece no ecrã enquanto é escrita (exceto no terminal Git Bash). Com as credenciais certas abre-se o menu do perfil; a opção **0. Terminar sessão** volta ao menu inicial.
+
+Ao fim de 15 minutos sem atividade, a sessão termina sozinha e é preciso entrar de novo.
+
+## O que cada perfil pode fazer
+
+| Opção | Administrador | Marketeer | Cliente |
 |---|---|---|---|
-| 1.1 Login e logout dos três perfis | A01, M01, C01 | Tomas | Ricardo |
-| 1.2 Registo de sessões e saída por inatividade | A02 | Ricardo | Fabio |
-| 1.3 Horários de entrada e saída dos marketeers | A03 | Fabio | Tomas |
-| 1.4 Alterar a password e editar os meus dados | C03, C04 | Tomas | Ricardo |
-| 1.5 Recuperar a password | C02 | Ricardo | Fabio |
-| 1.6 Release v0.1.0 | — | Fabio | Tomas |
+| Clientes | Sim | | |
+| Marketeers | Sim | | |
+| Pedidos de campanha | Decide os pedidos de todos os clientes | | Faz pedidos, acompanha-os e cancela os pendentes |
+| Campanhas | Vê todas, define o budget e atribui o marketeer | Cria, edita, consulta e elimina as suas | Vê as suas, o budget, a despesa e o marketeer responsável |
+| Criativos | | Cria, edita, consulta e elimina os das suas campanhas, muda o estado e anexa o ficheiro | Vê os das suas campanhas, procura-os, aprova-os ou rejeita-os e descarrega os ficheiros |
+| Horários de entrada e saída dos marketeers | Sim | | |
+| Editar os meus dados | Sim | Sim | Sim |
+| Alterar a password | Sim | Sim | Sim |
 
-Resultado: 8 user stories concluídas; 104 testes automáticos; primeira versão publicada.
+### Clientes
 
-Decisões tomadas nesta fase:
+Mostra a lista de todos os clientes, por ordem alfabética do nome, e por baixo as opções de gestão. Depois de cada opção, a lista volta a aparecer, já atualizada.
 
-- **Código em vez de link na recuperação da password.** A user story fala num link enviado por email. Na linha de comandos não há onde clicar, por isso é enviado um código de 6 algarismos, com validade de 15 minutos.
-- **Emails simulados.** A aplicação escreve cada email num ficheiro de texto, em vez de o enviar.
-- **Inatividade verificada ao responder.** A aplicação fica parada à espera do teclado, por isso a inatividade é detetada quando o utilizador responde a um menu.
-- **Opções da conta em todos os perfis.** As user stories de alterar a password e editar os dados são do Cliente, mas as opções ficaram disponíveis para os três perfis.
+```
+N.º  Nome           Empresa                  Email                  Telefone   Estado
+---  -------------  -----------------------  ---------------------  ---------  ------
+5    Beatriz Lopes  Bicicletas do Sul, Lda.  beatriz@bicicletas.pt  910000005  Ativa
+3    Carla Cliente  Empresa Exemplo, Lda.    cliente@empresa.pt     910000003  Ativa
+4    José Padeiro   Padaria Central, Lda.    jose@padaria.pt        910000004  Ativa
 
-## Fase 2 — Clientes e marketeers
+3 clientes.
+```
 
-Release: **v0.2.0**.
+| Opção | O que faz |
+|---|---|
+| Pesquisar por nome | Mostra só os clientes cujo nome contém o texto escrito. Não distingue maiúsculas nem acentos: `jose` encontra `José Padeiro`. Com Enter, voltam a aparecer todos |
+| Adicionar cliente | Pede o nome e o email (obrigatórios) e o telefone, a empresa e o NIF (opcionais). A conta começa com uma password aleatória, enviada por email ao cliente |
+| Editar cliente | Pede o número do cliente (primeira coluna da lista) e mostra cada dado com o valor atual. Com Enter, o valor mantém-se |
+| Desativar ou reativar cliente | Pede o número do cliente e uma confirmação. Uma conta desativada deixa de poder entrar, mas não é apagada e pode ser reativada. O cliente é avisado por email |
 
-| Unidade | User stories | Quem fez | Quem reviu |
-|---|---|---|---|
-| 2.1 Lista de clientes com pesquisa | A04 | Fabio | Tomas |
-| 2.2 Adicionar e editar clientes | A05, A06 | Tomas | Ricardo |
-| 2.3 Desativar e reativar clientes | A07 | Ricardo | Fabio |
-| 2.4 Adicionar e editar marketeers | A08, A09 | Fabio | Tomas |
-| 2.5 Desativar e reativar marketeers | A10 | Tomas | Ricardo |
-| 2.6 Release v0.2.0 | — | Tomas | Ricardo |
+Regras dos dados: o email tem a forma `nome@empresa.pt` e não pode repetir o de outra conta; o telefone tem 9 a 15 algarismos; o NIF tem 9 algarismos.
 
-Resultado: 7 user stories concluídas (15 no total); 194 testes automáticos; segunda versão publicada.
+### Marketeers
 
-Decisões tomadas nesta fase:
+Funciona como a opção Clientes, com as mesmas quatro opções de gestão. Um marketeer não tem empresa nem NIF, por isso esses dados não são pedidos nem aparecem na lista.
 
-- **Remover é desativar.** As user stories falam em remover clientes e marketeers, mas pedem que o histórico se mantenha. A conta fica desativada, com os dados guardados, e pode ser reativada.
-- **Password inicial aleatória.** Quem é adicionado recebe por email uma password gerada pela aplicação. O Administrador não a vê.
-- **Os mesmos ecrãs para os dois perfis.** A gestão de marketeers reutiliza os ecrãs da gestão de clientes, que passaram a receber o perfil.
-- **Pesquisa e ordenação sem acentos.** A pesquisa por nome e a ordem alfabética são feitas em Python, porque o SQLite põe as letras com acento depois do "z".
-- **Duas partes adiadas para a Fase 3.** O número de campanhas ativas por cliente (A04) e a reatribuição das campanhas antes de desativar um marketeer (A10) dependem das campanhas, que ainda não existem.
+As duas listas têm a coluna **Campanhas ativas**: o número de campanhas de cada conta que ainda não terminaram. Um marketeer com campanhas ativas não pode ser desativado: primeiro o Administrador atribui cada uma a outro marketeer, na opção Campanhas.
 
-O que correu mal e como se resolveu:
+### Como nasce uma campanha
 
-- **Release da Fase 1 junta ao ramo errado.** O pull request da release v0.1.0 foi junto ao `develop` em vez do `main`, e a tag ficou num commit sem código. Corrigiu-se com um pull request do `develop` para o `main` e refazendo a tag. O guia de trabalho passou a ter dois passos de confirmação do destino.
+Uma campanha pertence a um cliente e tem um marketeer responsável. Nasce de duas maneiras:
 
-## Fase 3 — Campanhas e pedidos
+1. O **Marketeer** cria-a na sua opção Campanhas. Fica responsável por ela, e a campanha começa sem budget.
+2. O **Cliente** faz um pedido de campanha. O **Administrador** analisa-o e, se o aprovar, a campanha é criada com o budget inicial e o marketeer que escolher.
 
-Release: **v0.3.0**.
+O budget é sempre definido pelo Administrador.
 
-| Unidade | User stories | Quem fez | Quem reviu |
-|---|---|---|---|
-| 3.1 Criar e editar campanhas | M02, M03 | Ricardo | Fabio |
-| 3.2 Campanhas atribuídas e eliminar campanha | M04, M05 | Fabio | Tomas |
-| 3.3 Pedidos de nova campanha | C05, C06, C07 | Tomas | Ricardo |
-| 3.4 Decidir pedidos, budget e marketeer responsável | A11, A12, A13 | Ricardo | Tomas |
-| 3.5 Campanhas do cliente e marketeer responsável | C08, C09 | Fabio | Ricardo |
-| 3.6 Release v0.3.0 | — | Ricardo | Fabio |
+### Campanhas (Marketeer)
 
-Resultado: 12 user stories concluídas (27 no total); 382 testes automáticos; terceira versão publicada.
+Mostra as campanhas de que o marketeer é responsável, com o cliente, as datas, o budget, o estado, a despesa e o que resta do budget.
 
-Decisões tomadas nesta fase:
+```
+N.º  Nome               Cliente        Início      Fim         Budget      Estado       Despesa     Restante
+---  -----------------  -------------  ----------  ----------  ----------  -----------  ----------  --------
+1    Natal 2026         Carla Cliente  2026-12-01  2026-12-24  1 500,00 €  Por começar  1 300,00 €  200,00 €
+2    Regresso às aulas  José Padeiro   2026-09-01  2026-09-30  800,00 €    Terminada    300,00 €    500,00 €
+```
 
-- **Duas maneiras de criar uma campanha.** O Marketeer cria-a diretamente, ou o Cliente pede-a e o Administrador aprova o pedido. Nos dois casos o budget é definido pelo Administrador.
-- **Dinheiro em cêntimos.** O budget e o orçamento são guardados como números inteiros de cêntimos, para evitar os erros de arredondamento dos números decimais.
-- **O estado da campanha é calculado.** Por começar, em curso e terminada resultam das datas, e não de uma coluna que alguém tivesse de atualizar.
-- **O prazo do pedido passa a data de fim.** A campanha criada a partir de um pedido fica com o prazo como data de fim; o marketeer pode ajustar as datas.
-- **Um pedido aberto deixa de poder ser cancelado.** Quando o Administrador abre um pedido, ele passa a "Em análise", e o cliente só pode cancelar pedidos pendentes.
-- **Cada um só vê o que é seu.** O marketeer só vê as campanhas que lhe estão atribuídas; o cliente só vê as suas campanhas e os seus pedidos.
-- **Partes da Fase 2 fechadas.** A lista de clientes ganhou o número de campanhas ativas (A04), e um marketeer com campanhas por terminar deixou de poder ser desativado (A10).
-- **Partes adiadas.** O budget restante e os criativos por estado (M04) e a verificação "sem criativos" antes de eliminar (M05) ficam para a Fase 4; os pedidos de alteração de budget (C06, C08) ficam para a Fase 5.
+| Opção | O que faz |
+|---|---|
+| Criar campanha | Mostra os clientes ativos e pede o cliente, o nome, o objetivo e as datas de início e de fim. Só o cliente e o nome são obrigatórios |
+| Editar campanha | Altera o nome, o objetivo e as datas. Com Enter, o valor mantém-se; com `-`, a data é apagada |
+| Ver campanha | Mostra todos os dados da campanha, incluindo o objetivo, a despesa, o restante e quantos criativos há em cada estado |
+| Eliminar campanha | Pede confirmação. Uma campanha eliminada não pode ser recuperada. Só se elimina uma campanha sem criativos |
 
-O que correu mal e como se resolveu:
+O estado é calculado a partir das datas: `Por começar` antes da data de início, `Terminada` depois da data de fim e `Em curso` nos outros casos. O budget aparece como `Por definir` enquanto o Administrador não o atribuir.
 
-- **Release da Fase 2 junta outra vez ao ramo errado.** Apesar dos passos de confirmação, o pull request da release v0.2.0 foi junto ao `develop`, e a tag ficou no código da v0.1.0. Corrigiu-se como na Fase 1. O guia passou a dar um link que já abre o pull request com o `main` como destino, e a ter um passo, antes de criar a tag, para confirmar que o `main` já tem a versão nova.
-- **Issues que ficaram abertas.** Dois pull requests foram abertos sem `Closes #número`, e as issues não fecharam sozinhas. Foram fechadas à mão, com um comentário a indicar o pull request.
-- **Mensagem com o género errado.** A mensagem de atribuição de marketeer dizia "foi avisado" também para uma marketeer. Foi corrigida no ramo da release, com um commit do tipo `fix`.
+A **despesa** é a soma do custo estimado dos criativos da campanha, seja qual for o estado deles. O **restante** é o budget menos a despesa: fica negativo (por exemplo `-200,00 €`) quando a despesa passa o budget.
 
-## Fases seguintes
+### Pedidos de campanha (Cliente)
 
-| Fase | Tema | User stories | Release |
-|---|---|---|---|
-| 4 | Criativos | 15 | v0.4.0 |
-| 5 | Budget | 6 | v0.5.0 |
-| 6 | Comentários, notificações, monitorização e relatórios | 9 | v0.6.0 |
-| 7 | Fecho e entrega | — | v1.0.0 |
+Mostra os pedidos do cliente, do mais recente para o mais antigo.
+
+| Opção | O que faz |
+|---|---|
+| Novo pedido | Pede o objetivo, o orçamento em euros, o prazo pretendido (`AAAA-MM-DD`) e as plataformas, escolhidas por número numa lista |
+| Ver pedido | Mostra todos os dados do pedido. Num pedido rejeitado mostra o motivo; num aprovado, o número da campanha criada |
+| Cancelar pedido | Só para pedidos pendentes, com confirmação. O pedido fica na lista, com o estado `Cancelado` |
+
+| Estado | Significado |
+|---|---|
+| Pendente | Ainda ninguém analisou o pedido |
+| Em análise | O Administrador já abriu o pedido, mas ainda não decidiu |
+| Aprovado | O pedido foi aceite e deu origem a uma campanha |
+| Rejeitado | O pedido foi recusado, com um motivo |
+| Cancelado | O cliente desistiu do pedido |
+
+### Pedidos de campanha (Administrador)
+
+Mostra os pedidos de todos os clientes, com os que estão por decidir em primeiro lugar. A opção **Analisar pedido** mostra o pedido, passa-o a `Em análise` e pergunta a decisão:
+
+| Decisão | O que acontece |
+|---|---|
+| Aprovar e criar a campanha | Pede o nome da campanha, o budget inicial (o valor proposto é o orçamento do pedido) e o marketeer responsável. A campanha fica com o objetivo do pedido e com o prazo como data de fim. O cliente e o marketeer são avisados por email |
+| Rejeitar | Pede o motivo, que é obrigatório, e uma confirmação. O cliente é avisado por email |
+| Decidir mais tarde | O pedido fica `Em análise` |
+
+### Campanhas (Administrador)
+
+Mostra as campanhas de todos os marketeers.
+
+| Opção | O que faz |
+|---|---|
+| Definir budget | Atribui ou corrige o budget de uma campanha. Tem de ser maior do que zero |
+| Atribuir marketeer | Muda o marketeer responsável, escolhido entre os que têm a conta ativa. O novo responsável é avisado por email |
+
+### Campanhas (Cliente)
+
+Mostra as campanhas do cliente, com as datas, o budget, o estado, o marketeer responsável, a despesa e o restante. A opção **Ver campanha e marketeer responsável** mostra todos os dados de uma campanha, a parte do budget já gasta (por exemplo `Gasto:     86% do budget`) e o nome, o email e o telefone do marketeer.
+
+### Criativos (Marketeer)
+
+Um criativo é uma peça de uma campanha: uma imagem, um vídeo ou um texto a publicar. A opção **Criativos** mostra as campanhas do marketeer e pede o número de uma. Depois, mostra os criativos dessa campanha:
+
+```
+N.º  Nome             Custo     Prazo       Público-alvo               Plataforma  Estado
+---  ---------------  --------  ----------  -------------------------  ----------  -------------
+1    Banner de Natal  400,00 €  2026-11-25  Famílias da região de...   Facebook    Em preparação
+2    Vídeo da montra  900,00 €  2026-11-28  Jovens adultos, 18 a 3...  Instagram   Em preparação
+
+2 criativos.
+Custo dos criativos: 1 300,00 €. Budget da campanha: 1 500,00 €.
+```
+
+| Opção | O que faz |
+|---|---|
+| Criar criativo | Pede o nome (obrigatório), a descrição, o custo estimado em euros, o prazo (`AAAA-MM-DD`), o público-alvo e a plataforma, escolhida numa lista. O criativo fica `Em preparação` |
+| Editar criativo | Altera os mesmos dados. Com Enter, o valor mantém-se; com `-`, é apagado. Só para criativos em preparação ou rejeitados |
+| Ver criativo | Mostra todos os dados, incluindo o público-alvo completo, o motivo da rejeição e o nome do ficheiro |
+| Eliminar criativo | Pede confirmação. Um criativo publicado não pode ser eliminado |
+| Atualizar estado | Mostra só os estados para onde o criativo pode passar (ver a secção seguinte) |
+| Anexar ficheiro | Pede o caminho de um ficheiro do computador e copia-o para a aplicação. Substitui o ficheiro anterior, se houver |
+| Pré-visualizar ficheiro | Mostra o nome, o tipo e o tamanho do ficheiro e pergunta se o deve abrir no programa predefinido |
+
+O prazo não pode ser depois do fim da campanha. Quando o custo dos criativos passa o budget, aparece um aviso por baixo da lista, depois de criar ou editar um criativo, e em "Ver campanha":
+
+```
+Atenção: o custo dos criativos (1 700,00 €) ultrapassa o budget da campanha (1 500,00 €) em 200,00 €.
+```
+
+O criativo é guardado na mesma: o aviso serve para ajustar os custos ou pedir mais budget ao Administrador.
+
+### Estados de um criativo
+
+```
+Em preparação --> Em revisão --> Aprovado --> Publicado
+                       |
+                       +-------> Rejeitado --> Em preparação ou Em revisão
+```
+
+| Estado | Significado | Quem o muda |
+|---|---|---|
+| Em preparação | O marketeer está a fazer o criativo | O marketeer envia-o para revisão |
+| Em revisão | Está à espera da decisão do cliente | O cliente aprova ou rejeita; o marketeer pode retirá-lo para preparação |
+| Aprovado | O cliente aceitou-o | O marketeer marca-o como publicado |
+| Rejeitado | O cliente recusou-o, com um motivo | O marketeer põe-no em preparação ou envia-o outra vez para revisão |
+| Publicado | Já saiu na plataforma | Ninguém: é o fim do caminho |
+
+### Criativos (Cliente)
+
+A opção **Criativos** mostra os criativos de todas as campanhas do cliente, com a campanha de cada um, e diz quantos estão à espera de aprovação.
+
+| Opção | O que faz |
+|---|---|
+| Filtrar e pesquisar | Pede um texto (procurado no nome, na descrição e no público-alvo, sem distinguir acentos), uma campanha, uma plataforma e um estado. Com Enter, a pergunta não é usada |
+| Ver criativo | Mostra todos os dados de um criativo |
+| Aprovar ou rejeitar criativo | Só para criativos em revisão. Para rejeitar, o motivo é obrigatório |
+| Pré-visualizar ficheiro | Como no menu do marketeer |
+| Descarregar ficheiro | Copia o ficheiro para uma pasta à escolha (com Enter, a pasta Transferências). Nunca escreve por cima de um ficheiro que já lá esteja: a cópia fica, por exemplo, `banner-natal (1).svg` |
+
+### Ficheiros dos criativos
+
+Os ficheiros anexados são copiados para a pasta `dados/ficheiros`, com uma pasta por criativo. O original pode ser apagado ou mudado de sítio sem afetar a aplicação. No Windows, para escrever o caminho de um ficheiro, pode clicar nele com o botão direito, escolher "Copiar como caminho" e colar: as aspas são tiradas sozinhas.
+
+Para experimentar, o projeto tem o ficheiro `exemplos/banner-natal.svg`.
+
+### Horários de entrada e saída dos marketeers
+
+Mostra as sessões dos marketeers, da mais recente para a mais antiga. Antes de mostrar a tabela, a aplicação pergunta o período: duas datas no formato `AAAA-MM-DD`, ambas opcionais.
+
+```
+Marketeer         Entrada           Saída             Duração  Motivo
+----------------  ----------------  ----------------  -------  -----------------
+Miguel Marketeer  2026-11-11 14:00  2026-11-11 14:15  0h15     Inatividade
+Miguel Marketeer  2026-11-10 09:00  2026-11-10 12:30  3h30     Terminou a sessão
+```
+
+### Editar os meus dados
+
+Mostra cada dado com o valor atual entre parênteses retos. Com Enter, o valor mantém-se. O email não pode ser alterado. A empresa e o NIF só são pedidos aos clientes.
+
+### Alterar a password
+
+Pede a password atual e a nova, duas vezes. A password nova tem de ter pelo menos 8 caracteres.
+
+## Recuperar a password
+
+No menu inicial, a opção **Recuperar a password** envia um código de 6 algarismos para o email da conta. Com esse código define-se uma password nova. O código vale durante 15 minutos e só pode ser usado uma vez.
+
+## Emails
+
+Os emails são simulados: cada mensagem é um ficheiro de texto na pasta `dados/caixa_saida`. Para ver o código de recuperação, as credenciais de uma conta nova ou o aviso de que um pedido foi decidido, abre-se o ficheiro mais recente dessa pasta.
