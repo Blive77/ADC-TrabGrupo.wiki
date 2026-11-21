@@ -1,4 +1,4 @@
-# Registo das fases
+[# Registo das fases
 
 O que foi feito em cada fase do projeto, e por quem. Cada fase corresponde a uma milestone do repositório.
 
@@ -46,4 +46,4 @@ Decisões tomadas nesta fase:
 | 4 | Criativos | 15 | v0.4.0 |
 | 5 | Budget | 6 | v0.5.0 |
 | 6 | Comentários, notificações, monitorização e relatórios | 9 | v0.6.0 |
-| 7 | Fecho e entrega | — | v1.0.0 |
+| 7 | Fecho e entrega | — | v1.0.0 |](https://github.com/Blive77/ADC-TrabGrupo/wiki/Registo-das-fases)
